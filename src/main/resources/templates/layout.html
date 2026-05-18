@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} ?: 'Locadora de Ferramentas'">Locadora</title>
+
+  <!-- WebJars (offline-friendly) -->
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+  <link rel="stylesheet" th:href="@{/app.css}">
+
+  <script th:src="@{/webjars/chart.js/dist/chart.umd.js}"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<div class="d-flex app-shell flex-grow-1 min-h-0">
+  <!-- Single responsive sidebar (desktop + mobile offcanvas) -->
+  <div class="offcanvas-lg offcanvas-start sidebar-offcanvas" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+    <div class="offcanvas-header pb-0 d-lg-none">
+      <h5 class="offcanvas-title text-white" id="appSidebarLabel">Menu</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+      <div class="sidebar d-flex flex-column vh-100">
+        <div th:replace="~{fragments/sidebar :: sidebarNav}"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="content flex-grow-1">
+    <div class="app-topbar sticky-top border-bottom border-light border-opacity-10">
+      <div class="container-fluid py-3 px-3 px-lg-4 d-flex align-items-center gap-2">
+        <button class="btn btn-outline-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="flex-grow-1">
+          <div class="text-white fw-semibold" th:text="${pageTitle} ?: 'RS Locação'">RS Locação</div>
+          <div class="text-white-50 small d-none d-md-block">Gestão de estoque, clientes, locação e financeiro</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid p-3 p-lg-4">
+      <div th:if="${ok}" class="alert alert-success border-0" th:text="${ok}"></div>
+      <div th:if="${erro}" class="alert alert-danger border-0" th:text="${erro}"></div>
+      <div th:replace="${content}"></div>
+    </div>
+  </main>
+</div>
+
+<footer class="app-page-footer border-top border-light border-opacity-10 py-2 px-3 text-center text-white-50 small">
+  RS Locação • Offline
+</footer>
+
+<div class="modal fade" id="modalSuporte" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background: #0f172a; color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.12);">
+      <div class="modal-header border-0">
+        <div>
+          <div class="fw-semibold"><i class="bi bi-whatsapp me-1"></i>Suporte RS Locação</div>
+          <div class="text-white-50 small">Atendimento via WhatsApp (+55 41 99167-3747)</div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <p class="text-white-50 small">Com internet, abrimos o WhatsApp Web/App com sua mensagem. Sem internet, descreva abaixo e copie quando estiver online.</p>
+        <label class="form-label text-white-50 small">Sua dúvida</label>
+        <textarea class="form-control mb-3" id="suporteDuvida" rows="5"
+                  placeholder="Ex.: Erro ao gerar PDF, dúvida sobre locação, equipamento..."></textarea>
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Fechar</button>
+          <button type="button" class="btn btn-outline-secondary" id="suporteCopiar">Copiar texto</button>
+          <button type="button" class="btn btn-success" id="suporteWhatsapp">
+            <i class="bi bi-whatsapp me-1"></i>Abrir WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+  (function () {
+    const num = '5541991673747';
+    function montarTexto() {
+      const u = (document.getElementById('suporteDuvida') && document.getElementById('suporteDuvida').value) || '';
+      return 'Olá, preciso de suporte — RS Locação Pro (desktop).\n\n' + (u.trim() || '(descreva sua dúvida acima)');
+    }
+    document.getElementById('suporteWhatsapp') && document.getElementById('suporteWhatsapp').addEventListener('click', function () {
+      if (!navigator.onLine) {
+        alert('Sem conexão com a internet. Escreva sua dúvida no campo acima e use Copiar texto para enviar depois pelo WhatsApp.');
+        return;
+      }
+      const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(montarTexto());
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('suporteCopiar') && document.getElementById('suporteCopiar').addEventListener('click', function () {
+      const t = montarTexto();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { alert('Texto copiado.'); });
+      } else {
+        prompt('Copie o texto:', t);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
+

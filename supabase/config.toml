@@ -1,0 +1,19 @@
+# Configuração mínima do Supabase CLI
+# https://supabase.com/docs/guides/cli/config
+
+project_id = "rs-locacao-pro"
+
+[api]
+enabled = true
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+
+[storage]
+enabled = true

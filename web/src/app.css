@@ -1,0 +1,372 @@
+/* Copiado do layout original (Spring/Thymeleaf) para manter identidade visual */
+:root{
+  --app-bg: #0b1220;
+  --app-surface: rgba(255,255,255,.04);
+  --app-border: rgba(255,255,255,.10);
+  --app-text: rgba(255,255,255,.92);
+  --app-muted: rgba(255,255,255,.68);
+  --app-brand: #6366f1;
+  --app-teal: #14b8a6;
+  --sidebar-w: 280px;
+
+  /*
+    Bootstrap 5 (CDN) define --bs-card-bg claro e pode carregar depois do bundle:
+    .card fica branco + classes text-white somem → “tela branca”.
+    Estas variáveis alinham cards/alertas ao tema escuro.
+  */
+  --bs-body-bg: #0b1220;
+  --bs-body-color: rgba(255, 255, 255, 0.92);
+  --bs-emphasis-color: #fff;
+  --bs-secondary-color: rgba(255, 255, 255, 0.68);
+  --bs-card-bg: rgba(255, 255, 255, 0.06);
+  --bs-card-color: rgba(255, 255, 255, 0.92);
+  --bs-card-border-color: rgba(255, 255, 255, 0.12);
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.app-shell { min-height: 0; }
+
+.app-page-footer {
+  flex-shrink: 0;
+  background: rgba(11, 18, 32, .92);
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.dashboard-kpi-card {
+  min-height: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dashboard-maint-bar-label {
+  flex: 0 0 38%;
+  max-width: 11rem;
+}
+
+@media (max-width: 575.98px) {
+  .dashboard-maint-bar-label {
+    flex-basis: 42%;
+    max-width: none;
+  }
+  .dashboard-maint-bar-value {
+    flex: 0 0 4.5rem;
+  }
+}
+
+.dashboard-maint-bar-fill {
+  height: 10px;
+  background: linear-gradient(90deg, rgba(251, 146, 60, 0.35), rgba(251, 146, 60, 0.85));
+  transition: width 0.2s ease;
+}
+
+.dashboard-filter-form .form-control-date-compact {
+  width: 100%;
+  max-width: none;
+}
+
+@media (min-width: 576px) {
+  .dashboard-filter-form .form-control-date-compact {
+    max-width: 11.5rem;
+  }
+}
+
+.dashboard-modal-overlay {
+  touch-action: manipulation;
+}
+
+.form-control-date-compact[type="date"] {
+  width: auto;
+  min-width: 10.5rem;
+  max-width: 11.5rem;
+}
+
+.sidebar{
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.sidebar .nav-link{ color: rgba(255,255,255,.78); }
+.sidebar .nav-link:hover{ color: #fff; background: rgba(255,255,255,.06); }
+.sidebar .nav-link.active{ background: rgba(99, 102, 241, .18); color: #fff; }
+
+.sidebar-offcanvas{
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  color: var(--app-text);
+  border-right: 1px solid rgba(255,255,255,.10);
+}
+.offcanvas-backdrop.show{ opacity: .55; }
+
+.app-topbar{
+  background: rgba(11, 18, 32, .72);
+  backdrop-filter: blur(10px);
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.content{
+  min-width: 0; /* evita colapso do painel em linha flex (overflow “sumindo” conteúdo) */
+  background:
+    radial-gradient(900px 500px at 20% 0%, rgba(99,102,241,.18), transparent 60%),
+    radial-gradient(900px 500px at 80% 0%, rgba(20,184,166,.12), transparent 60%);
+}
+
+.card{
+  /* background-color vence conflitos com o shorthand do Bootstrap */
+  background-color: var(--app-surface);
+  border: 1px solid rgba(255,255,255,.08);
+  color: var(--app-text);
+  backdrop-filter: blur(6px);
+}
+.table{ color: var(--app-text); }
+.table thead th{ color: rgba(255,255,255,.75); border-bottom-color: rgba(255,255,255,.10); }
+.table tbody td{ border-top-color: rgba(255,255,255,.08); }
+
+/*
+  Tema escuro global + Bootstrap .table aplicam cor/fundo às células via --bs-table-*.
+  Sem forçar fundo branco nas <td>, o texto #0b2a5b fica ilegível sobre o card escuro.
+*/
+.table.table-solid {
+  --bs-table-bg: #ffffff;
+  --bs-table-color: #0b2a5b;
+  --bs-table-border-color: rgba(11, 42, 91, 0.14);
+  --bs-table-striped-bg: #f1f5f9;
+  --bs-table-hover-bg: #f8fafc;
+  --bs-table-active-bg: #eef2ff;
+  color: #0b2a5b;
+  background-color: #ffffff;
+}
+.table.table-solid > :not(caption) > * > * {
+  background-color: #ffffff;
+  color: #0b2a5b;
+  box-shadow: none;
+}
+.table.table-solid > tbody > tr:hover > * {
+  --bs-table-hover-bg: #f8fafc;
+  background-color: #f8fafc !important;
+  color: #0b2a5b;
+}
+.table-solid thead th {
+  color: rgba(11, 42, 91, 0.85);
+  border-bottom-color: rgba(11, 42, 91, 0.18);
+}
+.table-solid tbody td {
+  color: #0b2a5b;
+  border-top-color: rgba(11, 42, 91, 0.12);
+}
+
+/* Lista Clientes: .table-solid no card; <table> só com .table — mesma leitura da coluna Ações */
+.card.table-solid .table {
+  --bs-table-bg: #ffffff;
+  --bs-table-color: #0b2a5b;
+  --bs-table-border-color: rgba(11, 42, 91, 0.14);
+  --bs-table-hover-bg: #f8fafc;
+  color: #0b2a5b;
+  background-color: #ffffff;
+}
+.card.table-solid .table > :not(caption) > * > * {
+  background-color: #ffffff;
+  color: #0b2a5b;
+}
+.card.table-solid .table > tbody > tr:hover > * {
+  background-color: #f8fafc !important;
+  color: #0b2a5b;
+}
+.card.table-solid .table tbody td button.border-0.bg-transparent.text-decoration-underline {
+  color: #0d6efd !important;
+}
+
+.table-solid .text-white-50 {
+  color: rgba(11, 42, 91, 0.55) !important;
+}
+
+.table-solid .btn-outline-light{
+  color: #0b2a5b;
+  border-color: rgba(11, 42, 91, .42);
+  background: #f8fafc;
+}
+.table-solid .btn-outline-light:hover{
+  color: #041a3d;
+  border-color: rgba(11, 42, 91, .65);
+  background: #eef2ff;
+}
+.table-solid .btn-outline-danger{
+  color: #991b1b;
+  border-color: rgba(153, 27, 27, .45);
+  background: #fff1f2;
+}
+.table-solid .btn-outline-danger:hover{
+  color: #fff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.table-sticky-actions{
+  position: relative;
+}
+.table-sticky-actions th:last-child,
+.table-sticky-actions td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: inherit;
+}
+.table.table-solid.table-sticky-actions > thead > tr > th:last-child,
+.table.table-solid.table-sticky-actions > tbody > tr > td:last-child,
+.card.table-solid .table.table-sticky-actions > thead > tr > th:last-child,
+.card.table-solid .table.table-sticky-actions > tbody > tr > td:last-child {
+  background-color: #ffffff !important;
+}
+.table-sticky-actions td:last-child {
+  box-shadow: -10px 0 14px rgba(0, 0, 0, 0.08);
+}
+
+/* Botões na coluna "Ações": mesma linha, alinhados à direita (evita empilhar torto quando a coluna é estreita) */
+.table-actions-inline {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+.table-actions-inline .btn {
+  flex-shrink: 0;
+}
+.table.table-solid.table-sticky-actions td:last-child {
+  min-width: 15rem;
+  vertical-align: middle;
+}
+
+.dashboard-card-click {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.dashboard-card-click:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.dashboard-card-click:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.65);
+  outline-offset: 2px;
+}
+
+.form-control, .form-select{
+  background: rgba(255,255,255,.05);
+  border-color: rgba(255,255,255,.12);
+  color: var(--app-text);
+}
+.form-select{
+  background: #ffffff;
+  color: #0b2a5b;
+  border-color: rgba(11, 42, 91, .35);
+}
+.form-select option{ color: #0b2a5b; }
+.form-control::placeholder{ color: rgba(255,255,255,.5); }
+.form-control:focus, .form-select:focus{
+  box-shadow: 0 0 0 .2rem rgba(99,102,241,.25);
+  border-color: rgba(99,102,241,.55);
+}
+
+.btn-primary{
+  background: var(--app-brand);
+  border-color: var(--app-brand);
+}
+.btn-primary:hover{ filter: brightness(1.06); }
+.btn-outline-light{ border-color: rgba(255,255,255,.22); }
+
+.badge-soft{
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.10);
+}
+
+hr.opacity-10{ opacity: .10; }
+
+/* Mobile / PWA-friendly */
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+.app-shell {
+  min-height: 100dvh;
+}
+
+@media (max-width: 991.98px) {
+  .chart-wrap-mobile {
+    min-height: 260px;
+  }
+  .btn {
+    min-height: 44px;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .table-solid .btn-sm {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  /* Telas com tabela no celular: scroll horizontal estável (desktop não usa breakpoint) */
+  .app-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-gutter: stable;
+  }
+  .app-table-scroll table {
+    min-width: 640px;
+  }
+  .app-table-scroll-sm {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .app-table-scroll-sm table {
+    min-width: 420px;
+  }
+
+  /* Lista em cards no lugar da tabela (telas pequenas no TSX) */
+  .app-mobile-card {
+    background: #ffffff;
+    color: #0b2a5b;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(11, 42, 91, 0.14);
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .app-mobile-card .app-mobile-label {
+    color: rgba(11, 42, 91, 0.55);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.1rem;
+  }
+  .app-mobile-card .app-mobile-actions .btn {
+    min-height: 38px;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+}
+
+/* Painel tela cheia (manutenção / fluxos com voltar) */
+.app-fullscreen-stack {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.app-fs-header {
+  flex-shrink: 0;
+  background: rgba(11, 18, 32, .96);
+}
+.app-fs-body {
+  flex: 1;
+  min-height: 0;
+}
+

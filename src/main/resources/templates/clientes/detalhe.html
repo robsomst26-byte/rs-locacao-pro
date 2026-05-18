@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Cliente #' + cliente.id}, activeMenu='clientes'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1" th:text="${cliente.nomeRazaoSocial}">Cliente</h2>
+        <div class="text-white-50">
+          <span th:text="${cliente.tipo}">PF</span> •
+          <span th:text="${cliente.documento}">000</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/clientes}">
+          <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/clientes/' + ${cliente.id} + '/faceplate'}" target="_blank"
+           onclick="return confirm('Confirmar abertura do faceplate do cliente?');">
+          <i class="bi bi-upc-scan me-1"></i>Faceplate
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-7">
+        <div class="card p-3">
+          <div class="fw-semibold">Dados</div>
+          <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle table-solid">
+              <tbody>
+              <tr><td class="fw-semibold">ID</td><td th:text="${cliente.id}">1</td></tr>
+              <tr><td class="fw-semibold">Tipo</td><td th:text="${cliente.tipo}">PF</td></tr>
+              <tr><td class="fw-semibold">Documento</td><td th:text="${cliente.documento}">000</td></tr>
+              <tr><td class="fw-semibold">Telefone</td><td th:text="${cliente.telefone}">—</td></tr>
+              <tr><td class="fw-semibold">E-mail</td><td th:text="${cliente.email}">—</td></tr>
+              <tr><td class="fw-semibold">Endereço</td><td th:text="${cliente.enderecoCompleto}">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <div class="card p-3">
+          <div class="fw-semibold">Editar cliente</div>
+          <form class="mt-3" method="post" th:action="@{'/clientes/' + ${cliente.id} + '/editar'}"
+                onsubmit="return confirm('Confirmar salvamento das alterações do cliente?');">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Tipo</label>
+                <select class="form-select" name="tipo">
+                  <option th:each="t : ${tipos}" th:value="${t}" th:selected="${t}==${cliente.tipo}" th:text="${t}"></option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Documento</label>
+                <input class="form-control" name="documento" th:value="${cliente.documento}" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Nome/Razão social</label>
+                <input class="form-control" name="nomeRazaoSocial" th:value="${cliente.nomeRazaoSocial}" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Endereço</label>
+                <input class="form-control" name="enderecoCompleto" th:value="${cliente.enderecoCompleto}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Telefone</label>
+                <input class="form-control" name="telefone" th:value="${cliente.telefone}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">E-mail</label>
+                <input class="form-control" name="email" th:value="${cliente.email}" type="email">
+              </div>
+            </div>
+            <div class="mt-3 d-flex gap-2 justify-content-end">
+              <a class="btn btn-outline-light" th:href="@{'/clientes/' + ${cliente.id}}">Cancelar</a>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

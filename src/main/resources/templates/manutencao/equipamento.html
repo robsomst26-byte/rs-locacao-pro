@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Manutenção • ' + equipamento.nome}, activeMenu='estoque'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1">Manutenção</h2>
+        <div class="text-white-50">
+          Equipamento:
+          <span class="text-white" th:text="${equipamento.nome}">—</span>
+          <span class="text-white-50" th:text="${'(#' + equipamento.id + ')'}">(#1)</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/estoque}">
+          <i class="bi bi-arrow-left me-1"></i>Voltar ao estoque
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/estoque/' + ${equipamento.id} + '/faceplate'}" target="_blank"
+           onclick="return confirm('Confirmar abertura do faceplate do equipamento?');">
+          <i class="bi bi-upc-scan me-1"></i>Faceplate
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-5">
+        <div class="card p-3">
+          <div class="fw-semibold">Enviar para manutenção</div>
+          <div class="text-white-50 small mt-1">Ao salvar, o equipamento ficará com status MANUTENÇÃO.</div>
+
+          <form class="mt-3" method="post" th:action="@{'/manutencao/equipamento/' + ${equipamento.id} + '/enviar'}"
+                th:object="${novo}"
+                onsubmit="return confirm('CONFIRMAÇÃO: Enviar equipamento para manutenção?');">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Data envio</label>
+                <input class="form-control" type="date" th:field="*{dataEnvio}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Tipo</label>
+                <select class="form-select" th:field="*{tipo}">
+                  <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Descrição</label>
+                <input class="form-control" th:field="*{descricao}" placeholder="Ex.: troca de escovas, revisão, etc." required>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Custo (R$)</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{custo}">
+              </div>
+              <div class="col-6">
+                <label class="form-label text-white-50 small">Data retorno (opcional)</label>
+                <input class="form-control" type="date" th:field="*{dataRetorno}">
+              </div>
+            </div>
+            <div class="mt-3 d-flex justify-content-end">
+              <button class="btn btn-primary" type="submit"><i class="bi bi-tools me-1"></i>Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-7">
+        <div class="card p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="fw-semibold">Histórico</div>
+            <div class="text-white-50 small" th:text="'Registros: ' + ${#lists.size(itens)}">0</div>
+          </div>
+
+          <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle table-solid table-sticky-actions">
+              <thead>
+              <tr>
+                <th>#</th>
+                <th>Envio</th>
+                <th>Retorno</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Custo</th>
+                <th class="text-end">Ações</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="m : ${itens}">
+                <td th:text="${m.id}">1</td>
+                <td th:text="${m.dataEnvio}">—</td>
+                <td th:text="${m.dataRetorno != null ? m.dataRetorno : '—'}">—</td>
+                <td><span class="badge text-bg-secondary" th:text="${m.tipo}">PREVENTIVA</span></td>
+                <td th:text="${m.descricao}">—</td>
+                <td th:text="${m.custo != null ? #numbers.formatDecimal(m.custo, 1, 'COMMA', 2, 'POINT') : '—'}">—</td>
+                <td class="text-end">
+                  <form th:if="${m.dataRetorno == null}" method="post" th:action="@{'/manutencao/' + ${m.id} + '/retornar'}"
+                        onsubmit="return confirm('CONFIRMAÇÃO: Registrar retorno e liberar equipamento?');">
+                    <button class="btn btn-outline-light btn-sm" type="submit">
+                      <i class="bi bi-check2-circle me-1"></i>Retornar
+                    </button>
+                  </form>
+                  <span th:if="${m.dataRetorno != null}" class="text-white-50 small">Finalizada</span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

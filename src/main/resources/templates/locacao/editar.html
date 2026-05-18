@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Contrato #' + contrato.id}, activeMenu='locacao'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1" th:text="${'Contrato #' + contrato.id}">Contrato</h2>
+        <div class="text-white-50">
+          Cliente:
+          <span class="text-white" th:text="${contrato.cliente != null ? contrato.cliente.nomeRazaoSocial : '—'}">—</span>
+          <span class="text-white-50" th:text="${contrato.encerrado ? '(encerrado)' : '(ativo)'}">(ativo)</span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/locacao}">
+          <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/locacao/' + ${contrato.id} + '/pdf'}" target="_blank">
+          <i class="bi bi-filetype-pdf me-1"></i>Abrir PDF
+        </a>
+        <a class="btn btn-primary" th:href="@{'/locacao/' + ${contrato.id} + '/pdf?download=true'}">
+          <i class="bi bi-download me-1"></i>Baixar PDF
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <div class="card p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="fw-semibold">Dados do contrato</div>
+            <form th:if="${!contrato.encerrado}" method="post" th:action="@{'/locacao/' + ${contrato.id} + '/encerrar'}"
+                  onsubmit="return confirm('Encerrar contrato e liberar equipamentos?');">
+              <button class="btn btn-outline-warning btn-sm" type="submit">
+                <i class="bi bi-check2-circle me-1"></i>Encerrar
+              </button>
+            </form>
+          </div>
+
+          <form class="mt-3" method="post" th:action="@{'/locacao/' + ${contrato.id}}" th:object="${contrato}">
+            <div class="row g-2">
+              <div class="col-12" th:if="${erro}">
+                <div class="alert alert-warning border-0" th:text="${erro}">Erro</div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <label class="form-label text-white-50 small">Cliente</label>
+                <select class="form-select" name="clienteId" required>
+                  <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${contrato.cliente != null && c.id == contrato.cliente.id}"
+                          th:text="${c.nomeRazaoSocial + ' (' + c.documento + ')'}"></option>
+                </select>
+              </div>
+              <div class="col-6 col-lg-3">
+                <label class="form-label text-white-50 small">Início</label>
+                <input class="form-control" type="date" th:field="*{dataInicio}" required>
+              </div>
+              <div class="col-6 col-lg-3">
+                <label class="form-label text-white-50 small">Fim</label>
+                <input class="form-control" type="date" th:field="*{dataFim}" required>
+              </div>
+              <div class="col-6 col-lg-3">
+                <label class="form-label text-white-50 small">Forma de cobrança</label>
+                <select class="form-select" th:field="*{periodoLocacao}">
+                  <option th:each="p : ${periodosLocacao}" th:value="${p}" th:text="${p}"></option>
+                </select>
+              </div>
+              <div class="col-6 col-lg-3">
+                <label class="form-label text-white-50 small">Valor total</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{valorTotal}" required>
+              </div>
+              <div class="col-6 col-lg-3">
+                <label class="form-label text-white-50 small">Pagamento</label>
+                <select class="form-select" th:field="*{statusPagamento}">
+                  <option th:each="s : ${statusPagamentos}" th:value="${s}" th:text="${s}"></option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Equipamentos e quantidades</label>
+                <div class="row g-2 equipamento-lista" style="max-height: 360px; overflow: auto; padding-right: 4px;">
+                  <div class="col-12 col-md-6" th:each="e : ${equipamentos}">
+                    <div class="card p-2 d-flex flex-row gap-2 align-items-start">
+                      <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="equipamentoIds"
+                             th:id="${'edChk_' + e.id}" th:value="${e.id}"
+                             th:checked="${equipamentoIdsSelecionados.contains(e.id)}">
+                      <div class="flex-grow-1">
+                        <label class="mb-0 d-block" th:for="${'edChk_' + e.id}" style="cursor:pointer;">
+                          <div class="fw-semibold" th:text="${e.nome}">Equip</div>
+                          <div class="text-white-50 small">
+                            Disp.: <span class="text-white" th:text="${e.quantidadeDisponivelSegura}">0</span>
+                            • Status: <span class="text-white" th:text="${e.status}">DISPONIVEL</span>
+                          </div>
+                        </label>
+                        <div class="mt-2 d-flex align-items-center gap-2" onclick="event.stopPropagation()">
+                          <label class="text-white-50 small mb-0" th:for="${'edQty_' + e.id}">Qtd</label>
+                          <input class="form-control form-control-sm" type="number" min="1"
+                                 th:attr="max=${e.quantidadeDisponivelSegura + (equipamentoIdsSelecionados.contains(e.id) ? contrato.quantidadeDoEquipamento(e.id) : 0)}"
+                                 th:id="${'edQty_' + e.id}" th:name="|qtd_${e.id}|"
+                                 th:value="${contrato.quantidadeDoEquipamento(e.id)}"
+                                 style="width:5.5rem;">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Texto do contrato (salvo automaticamente e usado no PDF)</label>
+                <div class="text-white-50 small mb-1">
+                  Se estiver vazio ao abrir, carrega o modelo de <strong>Configurações</strong>. O PDF usa este texto; se vazio no banco, usa o modelo das configurações.
+                </div>
+                <textarea class="form-control" rows="14" th:field="*{textoContrato}" id="textoContrato"></textarea>
+                <div class="d-flex justify-content-between mt-2">
+                  <div class="text-white-50 small" id="autosaveStatus">—</div>
+                  <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-save me-1"></i>Salvar tudo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <div class="card p-3">
+          <div class="fw-semibold">Pré-visualização rápida</div>
+          <div class="text-white-50 small mt-1">
+            Dica: você pode usar “Abrir PDF” para visualizar e imprimir.
+          </div>
+          <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); white-space: pre-wrap;"
+               th:text="${contrato.textoContrato}">
+            —
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const el = document.getElementById('textoContrato');
+        const status = document.getElementById('autosaveStatus');
+        if (!el || !status) return;
+
+        let t = null;
+        let lastSaved = el.value || '';
+
+        function setMsg(msg) { status.textContent = msg; }
+        function saveNow() {
+          const v = el.value || '';
+          if (v === lastSaved) return;
+          setMsg('Salvando...');
+          const body = new URLSearchParams();
+          body.set('texto', v);
+          fetch(window.location.pathname + '/texto', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          }).then(() => {
+            lastSaved = v;
+            setMsg('Salvo.');
+          }).catch(() => setMsg('Falha ao salvar (verifique conexão).'));
+        }
+
+        el.addEventListener('input', () => {
+          setMsg('Editando...');
+          clearTimeout(t);
+          t = setTimeout(saveNow, 600);
+        });
+
+        window.addEventListener('beforeunload', () => {
+          try { saveNow(); } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>
+

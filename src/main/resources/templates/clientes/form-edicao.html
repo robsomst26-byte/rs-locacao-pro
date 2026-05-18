@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Cliente #' + cliente.id}, activeMenu='clientes'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="text-white mb-1" th:text="${'Editar cliente #' + cliente.id}">Editar</h2>
+        <div class="text-white-50">Altere os campos e salve.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/clientes/edicoes}">Voltar à lista</a>
+        <a class="btn btn-outline-light" th:href="@{/clientes}">Clientes</a>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <form method="post" th:action="@{'/clientes/' + ${cliente.id} + '/editar'}"
+            onsubmit="return confirm('Salvar as alterações deste cliente?');">
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label text-white-50 small">Tipo</label>
+            <select class="form-select" name="tipo">
+              <option th:each="t : ${tipos}" th:value="${t}" th:selected="${t}==${cliente.tipo}" th:text="${t}"></option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label text-white-50 small">Documento (CPF/CNPJ)</label>
+            <input class="form-control" name="documento" th:value="${cliente.documento}" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label text-white-50 small">Nome/Razão social</label>
+            <input class="form-control" name="nomeRazaoSocial" th:value="${cliente.nomeRazaoSocial}" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label text-white-50 small">Endereço completo</label>
+            <input class="form-control" name="enderecoCompleto" th:value="${cliente.enderecoCompleto}" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label text-white-50 small">Telefone</label>
+            <input class="form-control" name="telefone" th:value="${cliente.telefone}" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label text-white-50 small">E-mail</label>
+            <input class="form-control" name="email" th:value="${cliente.email}" type="email">
+          </div>
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-2 justify-content-between align-items-center border-top pt-3" style="border-color: rgba(255,255,255,.12) !important;">
+          <a class="btn btn-outline-light" th:href="@{'/clientes/' + ${cliente.id} + '/faceplate'}" target="_blank" rel="noopener">
+            <i class="bi bi-upc-scan me-1"></i>Faceplate
+          </a>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-light" th:href="@{/clientes/edicoes}"
+               onclick="return confirm('Descartar alterações e voltar à lista de edição?');">Cancelar</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>

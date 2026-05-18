@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Contrato #' + contrato.id}, activeMenu='contratos'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1" th:text="${'Contrato #' + contrato.id}">Contrato</h2>
+        <div class="text-white-50">
+          Cliente:
+          <span class="text-white" th:text="${contrato.cliente != null ? contrato.cliente.nomeRazaoSocial : '—'}">—</span>
+          <span class="text-white-50" th:text="${contrato.encerrado ? '(encerrado)' : '(ativo)'}">(ativo)</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-light" th:href="@{/contratos}">
+          <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/locacao/' + ${contrato.id}}">
+          <i class="bi bi-pencil-square me-1"></i>Editar contrato
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/locacao/' + ${contrato.id} + '/pdf'}" target="_blank">
+          <i class="bi bi-filetype-pdf me-1"></i>PDF (gerar)
+        </a>
+        <a class="btn btn-outline-light" th:href="@{'/locacao/' + ${contrato.id} + '/pdf?download=true'}">
+          <i class="bi bi-download me-1"></i>Baixar PDF
+        </a>
+        <a class="btn btn-primary" th:href="@{'/contratos/contrato/' + ${contrato.id} + '/recibo'}" target="_blank">
+          <i class="bi bi-receipt me-1"></i>Gerar recibo
+        </a>
+        <button class="btn btn-outline-light" type="button" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Imprimir tela
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-7">
+        <div class="card p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="fw-semibold">Resumo</div>
+            <span class="badge text-bg-secondary" th:text="${contrato.statusPagamento}">A_RECEBER</span>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-md-4">
+              <div class="text-white-50 small">Período</div>
+              <div class="fw-semibold" th:text="${contrato.dataInicio + ' → ' + contrato.dataFim}">—</div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="text-white-50 small">Valor</div>
+              <div class="fw-semibold" th:text="${#numbers.formatDecimal(contrato.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="text-white-50 small">Pago</div>
+              <div class="fw-semibold" th:text="${contrato.valorPago != null ? #numbers.formatDecimal(contrato.valorPago, 1, 'COMMA', 2, 'POINT') : '—'}">—</div>
+              <div class="text-white-50 small" th:text="${contrato.dataPagamento != null ? contrato.dataPagamento : ''}"></div>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <div class="text-white-50 small">Equipamentos</div>
+            <div class="mt-2 table-responsive">
+              <table class="table table-sm align-middle table-solid table-sticky-actions">
+                <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${contrato.equipamentos}">
+                  <td th:text="${e.id}">1</td>
+                  <td class="fw-semibold" th:text="${e.nome}">Equip</td>
+                  <td th:text="${e.status}">LOCADO</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <div class="card p-3">
+          <div class="fw-semibold">Ações financeiras</div>
+          <div class="text-white-50 small mt-1">Registrar pagamento e emitir recibo.</div>
+
+          <form class="mt-3" method="post" th:action="@{'/contratos/contrato/' + ${contrato.id} + '/pagar'}"
+                onsubmit="return confirm('CONFIRMAÇÃO: Registrar pagamento para o contrato #' + [[${contrato.id}]] + '?');">
+            <div class="row g-2">
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Valor pago (opcional)</label>
+                <input class="form-control" name="valorPago" type="number" step="0.01" min="0">
+              </div>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+              <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check2-circle me-1"></i>Confirmar pagamento
+              </button>
+              <a class="btn btn-outline-light" th:href="@{'/contratos/contrato/' + ${contrato.id}}">
+                Atualizar
+              </a>
+            </div>
+          </form>
+        </div>
+
+        <div class="card p-3 mt-3">
+          <div class="fw-semibold">Contrato (texto)</div>
+          <div class="text-white-50 small mt-1">Para editar cláusulas, use “Editar contrato”.</div>
+          <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); white-space: pre-wrap;"
+               th:text="${contrato.textoContrato}">—</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

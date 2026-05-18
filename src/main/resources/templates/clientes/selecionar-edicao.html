@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle='Editar cliente', activeMenu='clientes'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="text-white mb-1">Editar cliente</h2>
+        <div class="text-white-50">Busque e abra o cliente para alterar os dados</div>
+      </div>
+      <a class="btn btn-outline-light" th:href="@{/clientes}">
+        <i class="bi bi-arrow-left me-1"></i>Voltar aos clientes
+      </a>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <form class="row g-2 align-items-end" method="get" th:action="@{/clientes/edicoes}">
+        <div class="col-12 col-md-8 col-lg-6">
+          <label class="form-label text-white-50 small mb-0">Buscar por nome ou razão social</label>
+          <input class="form-control" name="q" placeholder="Nome / razão social..." th:value="${q}">
+        </div>
+        <div class="col-auto d-flex gap-2">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+          <a class="btn btn-outline-light" th:href="@{/clientes/edicoes}">Limpar</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-semibold">Resultados</div>
+        <div class="text-white-50 small" th:text="'Clientes: ' + ${#lists.size(itens)}">0</div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle table-solid">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Nome/Razão</th>
+            <th>Documento</th>
+            <th class="text-end">Ação</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="c : ${itens}">
+            <td th:text="${c.id}">1</td>
+            <td><span class="badge text-bg-secondary" th:text="${c.tipo}">PF</span></td>
+            <td class="fw-semibold" th:text="${c.nomeRazaoSocial}">—</td>
+            <td th:text="${c.documento}">—</td>
+            <td class="text-end">
+              <a class="btn btn-primary btn-sm" th:href="@{'/clientes/' + ${c.id} + '/editar'}">
+                <i class="bi bi-pencil-square me-1"></i>Abrir edição
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(itens)}">
+            <td colspan="5" class="text-white-50 text-center py-4">Nenhum cliente encontrado.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

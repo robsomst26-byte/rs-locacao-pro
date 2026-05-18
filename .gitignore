@@ -1,0 +1,23 @@
+target/
+.idea/
+.vscode/
+
+# Node / Vite
+web/node_modules/
+web/dist/
+web/.env
+web/.env.*.local
+
+# Supabase local
+.supabase/
+
+# Env
+.env
+.env.local
+
+# Binários / dados locais (não versionar)
+*.db
+*.rar
+src.rar
+data/locadora.db
+

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle='Configurações', activeMenu='configuracoes'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1">Configurações</h2>
+        <div class="text-white-50">Modelos de documentos (contrato e orçamento)</div>
+      </div>
+      <button type="button" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalUsoSistema">
+        <i class="bi bi-book me-1"></i>Uso do sistema
+      </button>
+    </div>
+
+    <div class="modal fade" id="modalUsoSistema" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" style="background: #0f172a; color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.12);">
+          <div class="modal-header border-0">
+            <div class="fw-semibold">Modo de operação — RS Locação Pro</div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-0 small text-white-50" style="white-space: pre-line;">
+            <span class="text-white fw-semibold">Visão geral</span>
+            Sistema desktop com Spring Boot + SQLite (./data/locadora.db). Fotos em ./fotos_equipamentos. PDFs gerados sob demanda (abrir/baixar).
+
+            <span class="text-white fw-semibold d-block mt-2">Home (Dashboard)</span>
+            Filtro por datas: faturamento de contratos FATURADOS no período, custos de manutenção no período, totais de investimento (compras de equipamentos + lançamentos extras + legado) e custos fixos (cadastros que competem no período + legado). Gráfico resume disponíveis/locados/manutenção.
+
+            <span class="text-white fw-semibold d-block mt-2">Estoque</span>
+            Cadastro de equipamentos (valor compra, vida útil, preços diária/semana/quinzena/mensal, status). Busca por nome. Edição em modal (fora da tabela). Faceplate: tela limpa para impressão/identificação do item (abre na mesma janela).
+
+            <span class="text-white fw-semibold d-block mt-2">Clientes</span>
+            PF/PJ, documento, cadastro e faceplate.
+
+            <span class="text-white fw-semibold d-block mt-2">Locação</span>
+            Busca contratos por nome ou CPF/CNPJ do cliente. Criar contrato (reserva equipamentos DISPONÍVEIS) ou Orçamento (não altera estoque). Forma de cobrança (diária/semana/quinzena/mensal) e cálculo automático. PDF do contrato via OpenHTMLToPDF (texto do modelo + variáveis).
+
+            <span class="text-white fw-semibold d-block mt-2">Contratos</span>
+            Detalhe, pagamento, recibo PDF, PDF salvo em disco.
+
+            <span class="text-white fw-semibold d-block mt-2">Financeiro</span>
+            Filtro de contratos, manutenção no período. Investimentos e custos mensais com data de competência; opção “recorrente” com quantidade de meses (cada mês conta no dashboard quando o filtro intercepta aquele mês). Valores legados somam ao dashboard.
+
+            <span class="text-white fw-semibold d-block mt-2">Configurações</span>
+            Modelos de texto para contrato e orçamento (placeholders ${...}).
+
+            <span class="text-white fw-semibold d-block mt-2">Suporte</span>
+            Menu Suporte → WhatsApp (requer internet) ou copiar mensagem para enviar depois.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <div class="card p-3">
+          <div class="fw-semibold">Cláusulas / modelo do contrato</div>
+          <div class="text-white-50 small mt-1">Texto padrão ao criar um novo contrato.</div>
+
+          <form class="mt-3" method="post" th:action="@{/configuracoes/contrato}"
+                onsubmit="return confirm('Confirmar atualização do modelo do contrato?');">
+            <textarea class="form-control" name="texto" rows="14" th:text="${modeloContrato}"></textarea>
+            <div class="mt-3 d-flex justify-content-end">
+              <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar modelo do contrato</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <div class="card p-3">
+          <div class="fw-semibold">Modelo do orçamento</div>
+          <div class="text-white-50 small mt-1">Usado ao gerar orçamento (não é contrato).</div>
+
+          <form class="mt-3" method="post" th:action="@{/configuracoes/orcamento}"
+                onsubmit="return confirm('Confirmar atualização do modelo do orçamento?');">
+            <textarea class="form-control" name="texto" rows="14" th:text="${modeloOrcamento}"></textarea>
+            <div class="mt-3 d-flex justify-content-end">
+              <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar modelo do orçamento</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-white-50 small mt-3">
+      Ajustes de investimento e custos fixos para o dashboard foram movidos para <a class="link-light" th:href="@{/financeiro}">Financeiro</a>.
+    </div>
+  </body>
+</html>

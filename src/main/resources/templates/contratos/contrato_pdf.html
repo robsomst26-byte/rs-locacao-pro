@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+  <meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8"/>
+  <style type="text/css">
+    body { font-family: Arial, sans-serif; font-size: 12px; }
+    h1 { font-size: 18px; margin: 0 0 6px 0; }
+    .muted { color: #666; }
+    .box { border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Contrato de Locação</h1>
+  <div class="muted">Gerado em <span th:text="${geradoEm}">—</span></div>
+
+  <div class="box">
+    <div><b>Contrato:</b> <span th:text="${contrato.id}">0</span></div>
+    <div><b>Cliente:</b> <span th:text="${contrato.cliente != null ? contrato.cliente.nomeRazaoSocial : ''}">Cliente</span></div>
+    <div><b>Documento:</b> <span th:text="${contrato.cliente != null ? contrato.cliente.documento : ''}">Doc</span></div>
+    <div><b>Período:</b> <span th:text="${contrato.dataInicio}"></span> até <span th:text="${contrato.dataFim}"></span></div>
+    <div><b>Forma de cobrança:</b> <span th:text="${contrato.periodoLocacao}">DIARIA</span></div>
+    <div><b>Status de pagamento:</b> <span th:text="${contrato.statusPagamento}">A_RECEBER</span></div>
+    <div><b>Valor total:</b> R$ <span th:text="${contrato.valorTotal}">0.00</span></div>
+  </div>
+
+  <div class="box">
+    <div><b>Texto do contrato</b></div>
+    <div style="white-space: pre-wrap; margin-top: 6px;" th:text="${textoRenderizado}">—</div>
+  </div>
+
+  <div class="box">
+    <div><b>Equipamentos</b></div>
+    <table>
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Qtd</th>
+        <th>Status</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="e : ${contrato.equipamentos}">
+        <td th:text="${e.id}">1</td>
+        <td th:text="${e.nome}">Equip</td>
+        <td th:text="${contrato.quantidadeDoEquipamento(e.id)}">1</td>
+        <td th:text="${e.status}">DISPONIVEL</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="muted">
+    Assinatura do cliente: ________________________________
+  </div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Equipamento #' + e.id}, activeMenu='estoque'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="text-white mb-1" th:text="${'Editar equipamento #' + e.id}">Editar</h2>
+        <div class="text-white-50">Altere os campos e salve. Faceplate abre em nova aba.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" th:href="@{/estoque/edicoes}">Voltar à lista</a>
+        <a class="btn btn-outline-light" th:href="@{/estoque}">Estoque</a>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <form method="post" th:action="@{'/estoque/' + ${e.id} + '/editar'}" enctype="multipart/form-data"
+            onsubmit="return confirm('Salvar as alterações deste equipamento?');">
+        <div class="row g-2">
+          <div class="col-12 col-lg-6">
+            <label class="form-label text-white-50 small">Nome</label>
+            <input class="form-control" name="nome" th:value="${e.nome}" required>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Valor de compra</label>
+            <input class="form-control" name="valorCompra" th:value="${e.valorCompra}" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Vida útil (meses)</label>
+            <input class="form-control" name="vidaUtilMeses" th:value="${e.vidaUtilMeses}" type="number" min="1" required>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Quantidade (mesmo produto)</label>
+            <input class="form-control" name="quantidadeEstoque" th:value="${e.quantidadeEstoqueSegura}" type="number" min="1" required>
+            <div class="text-white-50 small mt-1">Disponível hoje: <span th:text="${e.quantidadeDisponivelSegura}">0</span> (ajustada ao salvar se mudar o total).</div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Preço diária</label>
+            <input class="form-control" name="precoDiaria" th:value="${e.precoDiaria}" type="number" step="0.01" min="0">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Preço semana</label>
+            <input class="form-control" name="precoSemana" th:value="${e.precoSemana}" type="number" step="0.01" min="0">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Preço quinzena</label>
+            <input class="form-control" name="precoQuinzena" th:value="${e.precoQuinzena}" type="number" step="0.01" min="0">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label text-white-50 small">Preço mensal</label>
+            <input class="form-control" name="precoMensal" th:value="${e.precoMensal}" type="number" step="0.01" min="0">
+          </div>
+          <div class="col-6 col-lg-4">
+            <label class="form-label text-white-50 small">Data aquisição</label>
+            <input class="form-control" name="dataAquisicao" th:value="${e.dataAquisicao}" type="date" required>
+          </div>
+          <div class="col-6 col-lg-4">
+            <label class="form-label text-white-50 small">Status</label>
+            <select class="form-select" name="status">
+              <option th:each="s : ${statusList}" th:value="${s}" th:selected="${s}==${e.status}" th:text="${s}"></option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-4">
+            <label class="form-label text-white-50 small">Foto (opcional — substitui se enviar)</label>
+            <input class="form-control" type="file" name="foto" accept="image/*">
+            <div class="text-white-50 small mt-1" th:if="${e.fotoPath}">
+              Foto atual:
+              <img th:src="@{'/fotos/' + ${e.fotoPath}}" alt="" class="rounded ms-1" style="width:56px;height:42px;object-fit:cover;border:1px solid rgba(255,255,255,.12)">
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-2 justify-content-between align-items-center border-top pt-3" style="border-color: rgba(255,255,255,.12) !important;">
+          <a class="btn btn-outline-light" th:href="@{'/estoque/' + ${e.id} + '/faceplate'}" target="_blank" rel="noopener">
+            <i class="bi bi-upc-scan me-1"></i>Faceplate
+          </a>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-light" th:href="@{/estoque/edicoes}"
+               onclick="return confirm('Descartar alterações e voltar à lista de edição?');">Cancelar</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>

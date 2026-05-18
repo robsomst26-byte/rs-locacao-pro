@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="sidebarNav" class="d-flex flex-column h-100 p-3">
+  <a class="d-flex align-items-center mb-3 text-white text-decoration-none" th:href="@{/}">
+    <span class="fs-5 fw-semibold">RS Locação</span>
+    <span class="ms-2 badge badge-soft rounded-pill">Pro</span>
+  </a>
+
+  <hr class="border-light opacity-10">
+
+  <ul class="nav nav-pills flex-column gap-1">
+    <li class="nav-item">
+      <a class="nav-link" th:classappend="${activeMenu}=='home' ? 'active' : ''" th:href="@{/}">
+        <i class="bi bi-speedometer2 me-2"></i> Home
+      </a>
+    </li>
+    <li>
+      <a class="nav-link" th:classappend="${activeMenu}=='estoque' ? 'active' : ''" th:href="@{/estoque}">
+        <i class="bi bi-box-seam me-2"></i> Estoque
+      </a>
+    </li>
+    <li>
+      <a class="nav-link" th:classappend="${activeMenu}=='clientes' ? 'active' : ''" th:href="@{/clientes}">
+        <i class="bi bi-people me-2"></i> Clientes
+      </a>
+    </li>
+    <li>
+      <a class="nav-link" th:classappend="${activeMenu}=='locacao' ? 'active' : ''" th:href="@{/locacao}">
+        <i class="bi bi-file-earmark-text me-2"></i> Locação
+      </a>
+    </li>
+    <li>
+      <a class="nav-link d-flex align-items-start gap-2" th:classappend="${activeMenu}=='contratos' ? 'active' : ''" th:href="@{/contratos}">
+        <i class="bi bi-archive mt-1"></i>
+        <span class="d-flex flex-column lh-sm">
+          <span>Contratos</span>
+          <span class="small text-white-50 fw-normal">Orçamentos</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-link" th:classappend="${activeMenu}=='financeiro' ? 'active' : ''" th:href="@{/financeiro}">
+        <i class="bi bi-cash-coin me-2"></i> Financeiro
+      </a>
+    </li>
+    <li>
+      <a class="nav-link" th:classappend="${activeMenu}=='configuracoes' ? 'active' : ''" th:href="@{/configuracoes}">
+        <i class="bi bi-gear me-2"></i> Configurações
+      </a>
+    </li>
+    <li class="nav-item mt-1">
+      <button type="button" class="nav-link text-start w-100 border-0 bg-transparent text-white-50"
+              data-bs-toggle="modal" data-bs-target="#modalSuporte" style="cursor:pointer;">
+        <i class="bi bi-whatsapp me-2"></i> Suporte
+      </button>
+    </li>
+  </ul>
+</div>
+</body>
+</html>
+

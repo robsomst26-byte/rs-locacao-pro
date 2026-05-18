@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle='Contratos / Orçamentos', activeMenu='contratos'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="text-white mb-1">Contratos / Orçamentos</h2>
+        <div class="text-white-50">Consulta, PDF e geração de contrato a partir de orçamento</div>
+      </div>
+      <div class="text-white-50 small">Ações por linha</div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Contratos criados</div>
+        <div class="text-white-50 small" th:text="'Total: ' + ${#lists.size(contratos)}">0</div>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle table-solid table-sticky-actions">
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Período</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="c : ${contratos}">
+            <td th:text="${c.id}">1</td>
+            <td th:text="${c.cliente != null ? c.cliente.nomeRazaoSocial : '—'}">Cliente</td>
+            <td th:text="${c.dataInicio + ' → ' + c.dataFim}">Periodo</td>
+            <td th:text="${#numbers.formatDecimal(c.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+            <td>
+              <span class="badge text-bg-secondary" th:text="${c.statusPagamento}">A_RECEBER</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap gap-2 align-items-center justify-content-end">
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center"
+                   th:href="@{'/contratos/contrato/' + ${c.id}}"
+                   onclick="return confirm('Abrir este contrato?');">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>Abrir
+                </a>
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center" th:href="@{'/locacao/' + ${c.id}}">
+                  <i class="bi bi-pencil-square me-1"></i>Editar
+                </a>
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center" th:href="@{'/locacao/' + ${c.id} + '/pdf'}" target="_blank" rel="noopener">
+                  <i class="bi bi-filetype-pdf me-1"></i>PDF
+                </a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Orçamentos criados</div>
+        <div class="text-white-50 small" th:text="'Total: ' + ${#lists.size(orcamentos)}">0</div>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle table-solid table-sticky-actions">
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Período</th>
+            <th>Cobrança</th>
+            <th>Valor</th>
+            <th class="text-end">Ações</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="o : ${orcamentos}">
+            <td th:text="${o.id}">1</td>
+            <td th:text="${o.cliente != null ? o.cliente.nomeRazaoSocial : '—'}">Cliente</td>
+            <td th:text="${o.dataInicio + ' → ' + o.dataFim}">Periodo</td>
+            <td th:text="${o.periodoLocacao != null ? o.periodoLocacao : '—'}">DIARIA</td>
+            <td th:text="${#numbers.formatDecimal(o.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap gap-2 align-items-center justify-content-end">
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center" th:href="@{'/orcamento/' + ${o.id}}">
+                  <i class="bi bi-pencil-square me-1"></i>Editar
+                </a>
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center" th:href="@{'/orcamento/' + ${o.id} + '/pdf'}" target="_blank" rel="noopener"
+                   title="PDF do orçamento">
+                  <i class="bi bi-filetype-pdf me-1"></i>PDF
+                </a>
+                <a class="btn btn-outline-primary btn-sm d-inline-flex align-items-center"
+                   th:href="@{/locacao(deOrcamento=${o.id},abrirModal=true)}"
+                   onclick="return confirm('Abrir criação de contrato com os dados deste orçamento?');">
+                  <i class="bi bi-file-earmark-plus me-1"></i>Gerar contrato
+                </a>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(orcamentos)}">
+            <td colspan="6" class="text-white-50 text-center py-4">Nenhum orçamento cadastrado.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

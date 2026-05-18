@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${'Orçamento #' + orcamento.id}, activeMenu='locacao'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 no-print">
+      <div>
+        <h2 class="text-white mb-1" th:text="${'Orçamento #' + orcamento.id}">Orçamento</h2>
+        <div class="text-white-50">
+          Cliente:
+          <span class="text-white" th:text="${orcamento.cliente != null ? orcamento.cliente.nomeRazaoSocial : '—'}">—</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-light" th:href="@{/locacao}">
+          <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+        <button class="btn btn-outline-light" type="button" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Imprimir
+        </button>
+        <a class="btn btn-outline-success" th:href="@{/locacao(deOrcamento=${orcamento.id},abrirModal=true)}"
+           onclick="return confirm('Abrir criação de contrato com os dados deste orçamento?');">
+          <i class="bi bi-file-earmark-plus me-1"></i>Gerar contrato
+        </a>
+        <a class="btn btn-primary" th:href="@{'/orcamento/' + ${orcamento.id} + '/pdf'}" target="_blank">
+          <i class="bi bi-filetype-pdf me-1"></i>Abrir PDF
+        </a>
+        <a class="btn btn-outline-primary" th:href="@{'/orcamento/' + ${orcamento.id} + '/pdf?download=true'}">
+          <i class="bi bi-download me-1"></i>Baixar PDF
+        </a>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3 print-area">
+      <div class="fw-semibold mb-2">Resumo (impressão / PDF)</div>
+      <div class="row g-2 small">
+        <div class="col-md-4"><span class="text-white-50">Período sugerido:</span>
+          <span th:text="${orcamento.dataInicio + ' → ' + orcamento.dataFim}">—</span></div>
+        <div class="col-md-4"><span class="text-white-50">Forma de cobrança:</span>
+          <span th:text="${orcamento.periodoLocacao}">—</span></div>
+        <div class="col-md-4"><span class="text-white-50">Valor estimado:</span>
+          <span class="fw-semibold" th:text="${#numbers.formatDecimal(orcamento.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</span></div>
+      </div>
+      <hr class="opacity-10">
+      <div class="fw-semibold mb-1">Equipamentos</div>
+      <ul class="mb-0">
+        <li th:each="e : ${orcamento.equipamentos}">
+          <span th:text="${e.nome}">—</span>
+          <span class="text-white-50"> — Qtd: </span>
+          <span th:text="${orcamento.quantidadeDoEquipamento(e.id)}">1</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="card p-3">
+          <div class="fw-semibold">Editar orçamento</div>
+          <div class="text-white-50 small mt-1">Não altera contratos nem status de equipamentos.</div>
+          <div th:if="${erro}" class="alert alert-warning border-0 mt-2" th:text="${erro}"></div>
+          <form class="mt-3" method="post" th:action="@{'/orcamento/' + ${orcamento.id}}" th:object="${orcamento}">
+            <input type="hidden" th:field="*{id}">
+            <div class="row g-2">
+              <div class="col-12 col-lg-6">
+                <label class="form-label text-white-50 small">Cliente (opcional)</label>
+                <select class="form-select" name="clienteId">
+                  <option value="">—</option>
+                  <option th:each="c : ${clientes}" th:value="${c.id}"
+                          th:selected="${orcamento.cliente != null && c.id == orcamento.cliente.id}"
+                          th:text="${c.nomeRazaoSocial + ' (' + c.documento + ')'}"></option>
+                </select>
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label text-white-50 small">Início</label>
+                <input class="form-control" type="date" th:field="*{dataInicio}" required>
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label text-white-50 small">Fim</label>
+                <input class="form-control" type="date" th:field="*{dataFim}" required>
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label text-white-50 small">Período cobrança</label>
+                <select class="form-select" name="periodoLocacao">
+                  <option th:each="p : ${periodos}" th:value="${p}" th:selected="${p} == ${orcamento.periodoLocacao}" th:text="${p}"></option>
+                </select>
+              </div>
+              <div class="col-6 col-lg-2">
+                <label class="form-label text-white-50 small">Valor estimado</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{valorTotal}" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Equipamentos</label>
+                <div class="row g-2" style="max-height: 280px; overflow: auto;">
+                  <div class="col-12 col-md-6" th:each="e : ${equipamentosCatalogo}">
+                    <div class="card p-2 d-flex flex-row gap-2 align-items-start">
+                      <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="equipamentoIds"
+                             th:id="${'orcEq_' + e.id}" th:value="${e.id}"
+                             th:checked="${equipamentoIdsSelecionados.contains(e.id)}">
+                      <div class="flex-grow-1">
+                        <label class="mb-0 d-block" th:for="${'orcEq_' + e.id}" style="cursor: pointer;">
+                          <div class="fw-semibold" th:text="${e.nome}">Equip</div>
+                          <div class="text-white-50 small">
+                            Disp.: <span class="text-white" th:text="${e.quantidadeDisponivelSegura}">0</span>
+                            • <span th:text="${e.status}">—</span>
+                          </div>
+                        </label>
+                        <div class="mt-2 d-flex align-items-center gap-2" onclick="event.stopPropagation()">
+                          <label class="text-white-50 small mb-0" th:for="${'orcQty_' + e.id}">Qtd</label>
+                          <input class="form-control form-control-sm" type="number" min="1"
+                                 th:attr="max=${e.quantidadeDisponivelSegura + (equipamentoIdsSelecionados.contains(e.id) ? orcamento.quantidadeDoEquipamento(e.id) : 0)}"
+                                 th:id="${'orcQty_' + e.id}" th:name="|qtd_${e.id}|"
+                                 th:value="${orcamento.quantidadeDoEquipamento(e.id)}"
+                                 style="width:5.5rem;">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-white-50 small">Texto do orçamento (modelo)</label>
+                <div class="text-white-50 small mb-1">
+                  Use o modelo de <strong>Configurações → Orçamento</strong>. O PDF substitui as chaves do modelo pelos dados do orçamento.
+                </div>
+                <textarea class="form-control" rows="12" th:field="*{textoOrcamento}"></textarea>
+              </div>
+            </div>
+            <div class="mt-3 d-flex gap-2 justify-content-end no-print">
+              <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      @media print {
+        .no-print { display: none !important; }
+        .print-area { break-inside: avoid; }
+      }
+    </style>
+  </body>
+</html>

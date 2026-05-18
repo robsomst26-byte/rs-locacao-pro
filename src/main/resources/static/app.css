@@ -1,0 +1,164 @@
+/* App theme (dark, high-contrast, Bootstrap-friendly) */
+:root{
+  --app-bg: #0b1220;
+  --app-surface: rgba(255,255,255,.04);
+  --app-border: rgba(255,255,255,.10);
+  --app-text: rgba(255,255,255,.92);
+  --app-muted: rgba(255,255,255,.68);
+  --app-brand: #6366f1;
+  --app-teal: #14b8a6;
+  --sidebar-w: 280px;
+}
+
+body { background: var(--app-bg); }
+.app-shell { min-height: 0; }
+
+/* Rodapé global (sempre ao final da viewport em páginas curtas) */
+.app-page-footer {
+  flex-shrink: 0;
+  background: rgba(11, 18, 32, .92);
+}
+
+/* Data no dashboard: largura próxima ao conteúdo da data */
+.form-control-date-compact[type="date"] {
+  width: auto;
+  min-width: 10.5rem;
+  max-width: 11.5rem;
+}
+
+/* Sidebar */
+.sidebar{
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.sidebar .nav-link{ color: rgba(255,255,255,.78); }
+.sidebar .nav-link:hover{ color: #fff; background: rgba(255,255,255,.06); }
+.sidebar .nav-link.active{ background: rgba(99, 102, 241, .18); color: #fff; }
+
+/* Mobile sidebar (offcanvas) */
+.sidebar-offcanvas{
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  color: var(--app-text);
+  border-right: 1px solid rgba(255,255,255,.10);
+}
+.offcanvas-backdrop.show{ opacity: .55; }
+
+/* Top bar */
+.app-topbar{
+  background: rgba(11, 18, 32, .72);
+  backdrop-filter: blur(10px);
+}
+
+/* Main content */
+.content{
+  background:
+    radial-gradient(900px 500px at 20% 0%, rgba(99,102,241,.18), transparent 60%),
+    radial-gradient(900px 500px at 80% 0%, rgba(20,184,166,.12), transparent 60%);
+}
+
+/* Cards, tables, forms */
+.card{
+  background: var(--app-surface);
+  border: 1px solid rgba(255,255,255,.08);
+  color: var(--app-text);
+  backdrop-filter: blur(6px);
+}
+.table{ color: var(--app-text); }
+.table thead th{ color: rgba(255,255,255,.75); border-bottom-color: rgba(255,255,255,.10); }
+.table tbody td{ border-top-color: rgba(255,255,255,.08); }
+
+/* Tables on white surfaces (better readability) */
+.table-solid{
+  background: #ffffff;
+  color: #0b2a5b;
+}
+.table-solid thead th{
+  color: rgba(11,42,91,.85);
+  border-bottom-color: rgba(11,42,91,.18);
+}
+.table-solid tbody td{
+  color: #0b2a5b;
+  border-top-color: rgba(11,42,91,.12);
+}
+.table-solid .text-white-50{ color: rgba(11,42,91,.55) !important; }
+
+/* Botões em fundo branco (tabelas claras): contraste legível */
+.table-solid .btn-outline-light{
+  color: #0b2a5b;
+  border-color: rgba(11, 42, 91, .42);
+  background: #f8fafc;
+}
+.table-solid .btn-outline-light:hover{
+  color: #041a3d;
+  border-color: rgba(11, 42, 91, .65);
+  background: #eef2ff;
+}
+.table-solid .btn-outline-danger{
+  color: #991b1b;
+  border-color: rgba(153, 27, 27, .45);
+  background: #fff1f2;
+}
+.table-solid .btn-outline-danger:hover{
+  color: #fff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Keep actions column visible inside horizontal scroll tables */
+.table-sticky-actions{
+  position: relative;
+}
+.table-sticky-actions th:last-child,
+.table-sticky-actions td:last-child{
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: inherit;
+}
+.table-sticky-actions td:last-child{
+  box-shadow: -10px 0 14px rgba(0,0,0,.10);
+}
+
+.form-control, .form-select{
+  background: rgba(255,255,255,.05);
+  border-color: rgba(255,255,255,.12);
+  color: var(--app-text);
+}
+.form-select{
+  background: #ffffff;
+  color: #0b2a5b;
+  border-color: rgba(11, 42, 91, .35);
+}
+.form-select option{ color: #0b2a5b; }
+.form-control::placeholder{ color: rgba(255,255,255,.5); }
+.form-control:focus, .form-select:focus{
+  box-shadow: 0 0 0 .2rem rgba(99,102,241,.25);
+  border-color: rgba(99,102,241,.55);
+}
+
+.btn-primary{
+  background: var(--app-brand);
+  border-color: var(--app-brand);
+}
+.btn-primary:hover{ filter: brightness(1.06); }
+.btn-outline-light{ border-color: rgba(255,255,255,.22); }
+
+.badge-soft{
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.10);
+}
+
+/* Modais: não comprimir o rodapé (Salvar / Fechar sempre visíveis) */
+.modal-dialog .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.modal-dialog .modal-footer {
+  flex-shrink: 0;
+}
+
+/* Small quality-of-life */
+hr.opacity-10{ opacity: .10; }

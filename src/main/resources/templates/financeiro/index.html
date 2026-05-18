@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle='Financeiro', activeMenu='financeiro'"
+      th:replace="~{layout :: shell(~{::body})}">
+  <body>
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+      <div>
+        <h2 class="text-white mb-1">Financeiro</h2>
+        <div class="text-white-50">Contratos, manutenção, investimentos e custos fixos mensais</div>
+      </div>
+      <form class="d-flex flex-wrap gap-2 align-items-end" method="get" th:action="@{/financeiro}">
+        <div>
+          <label class="form-label text-white-50 small mb-1">Início</label>
+          <input class="form-control" type="date" name="inicio" th:value="${inicio}">
+        </div>
+        <div>
+          <label class="form-label text-white-50 small mb-1">Fim</label>
+          <input class="form-control" type="date" name="fim" th:value="${fim}">
+        </div>
+        <div>
+          <label class="form-label text-white-50 small mb-1">Status</label>
+          <select class="form-select" name="status">
+            <option value="">Todos</option>
+            <option th:each="s : ${statusList}" th:value="${s}" th:selected="${status}!=null and ${s}==${status}" th:text="${s}"></option>
+          </select>
+        </div>
+        <button class="btn btn-primary mb-1" type="submit"><i class="bi bi-funnel me-1"></i>Aplicar</button>
+      </form>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="card p-3 h-100">
+          <div class="fw-semibold"><i class="bi bi-graph-up-arrow me-1"></i>Novo investimento</div>
+          <div class="text-white-50 small mt-1">Equipamentos extras, reformas, aquisições fora do estoque.</div>
+          <button class="btn btn-outline-light btn-sm mt-2" type="button" data-bs-toggle="modal" data-bs-target="#modalInvestimento">
+            Abrir cadastro
+          </button>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card p-3 h-100">
+          <div class="fw-semibold"><i class="bi bi-receipt me-1"></i>Custo mensal</div>
+          <div class="text-white-50 small mt-1">Despesas recorrentes (aluguel, software, seguro, etc.).</div>
+          <button class="btn btn-outline-light btn-sm mt-2" type="button" data-bs-toggle="modal" data-bs-target="#modalCustoMensal">
+            Abrir cadastro
+          </button>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card p-3 h-100">
+          <div class="fw-semibold"><i class="bi bi-sliders me-1"></i>Valores legados (dashboard)</div>
+          <div class="text-white-50 small mt-1">Opcional: soma ao total de investimentos e custos fixos no painel inicial.</div>
+          <button class="btn btn-outline-light btn-sm mt-2" type="button" data-bs-toggle="modal" data-bs-target="#modalLegado">
+            Ajustar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalInvestimento" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #0f172a; color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.12);">
+          <div class="modal-header border-0">
+            <div class="fw-semibold">Cadastro de investimento</div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-0">
+            <form method="post" th:action="@{/financeiro/investimento}" id="formInvestimento">
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Descrição</label>
+                <input class="form-control" name="descricao" required maxlength="200">
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Data do registro</label>
+                <input class="form-control" type="date" name="dataRegistro" th:value="${T(java.time.LocalDate).now()}" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Competência no dashboard (opcional)</label>
+                <input class="form-control" type="date" name="competencia">
+                <div class="form-text text-white-50">Se vazio, usa a data do registro. O valor entra nos filtros do mês correspondente.</div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Valor (R$)</label>
+                <input class="form-control" name="valor" type="number" step="0.01" min="0" required>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="recorrente" value="on" id="chkRecInv">
+                <label class="form-check-label text-white-50 small" for="chkRecInv">É recorrente (repetir nos próximos meses no dashboard)</label>
+              </div>
+              <div class="mb-2" id="wrapMesesInv" style="display:none">
+                <label class="form-label text-white-50 small">Quantidade de meses</label>
+                <input class="form-control" type="number" name="mesesRecorrencia" min="1" max="120" value="12">
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Categoria (opcional)</label>
+                <input class="form-control" name="categoria" maxlength="120">
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-white-50 small">Observações</label>
+                <textarea class="form-control" name="observacoes" rows="3"></textarea>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalCustoMensal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #0f172a; color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.12);">
+          <div class="modal-header border-0">
+            <div class="fw-semibold">Cadastro de custo mensal</div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-0">
+            <form method="post" th:action="@{/financeiro/custo-mensal}" id="formCustoMensal">
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Descrição</label>
+                <input class="form-control" name="descricao" required maxlength="200">
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Competência (primeiro mês de vigência)</label>
+                <input class="form-control" type="date" name="competencia" th:value="${T(java.time.LocalDate).now().withDayOfMonth(1)}" required>
+                <div class="form-text text-white-50">Lançamento de abril não aparece em maio, salvo se for recorrente e o mês estiver dentro da quantidade informada.</div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Valor mensal (R$)</label>
+                <input class="form-control" name="valorMensal" type="number" step="0.01" min="0" required>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="recorrente" value="on" id="chkRecCusto">
+                <label class="form-check-label text-white-50 small" for="chkRecCusto">É recorrente</label>
+              </div>
+              <div class="mb-2" id="wrapMesesCusto" style="display:none">
+                <label class="form-label text-white-50 small">Quantidade de meses no dashboard</label>
+                <input class="form-control" type="number" name="mesesRecorrencia" min="1" max="120" value="12">
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-white-50 small">Observações</label>
+                <textarea class="form-control" name="observacoes" rows="3"></textarea>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalLegado" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #0f172a; color: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.12);">
+          <div class="modal-header border-0">
+            <div class="fw-semibold">Ajustes legados (dashboard)</div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-0">
+            <form method="post" th:action="@{/financeiro/legado-dashboard}">
+              <div class="mb-2">
+                <label class="form-label text-white-50 small">Ajuste extra investimento (R$)</label>
+                <input class="form-control" name="investAjusteLegado" type="number" step="0.01" min="0" th:value="${investAjusteLegado}">
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-white-50 small">Custos fixos mensais legados (R$)</label>
+                <input class="form-control" name="custosFixosLegado" type="number" step="0.01" min="0" th:value="${custosFixosLegado}">
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-lg-6">
+        <div class="card p-3">
+          <div class="fw-semibold">Investimentos cadastrados</div>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm align-middle table-solid">
+              <thead>
+              <tr>
+                <th>Data</th>
+                <th>Compet.</th>
+                <th>Rec.</th>
+                <th>Meses</th>
+                <th>Descrição</th>
+                <th>Valor</th>
+                <th class="text-end">Ações</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="i : ${investimentos}">
+                <td th:text="${i.dataRegistro}">—</td>
+                <td th:text="${i.competencia != null ? i.competencia : i.dataRegistro}">—</td>
+                <td th:text="${i.recorrente != null and i.recorrente ? 'Sim' : 'Não'}">—</td>
+                <td th:text="${i.mesesRecorrencia != null ? i.mesesRecorrencia : '—'}">—</td>
+                <td>
+                  <div class="fw-semibold" th:text="${i.descricao}">—</div>
+                  <div class="small text-white-50" th:if="${i.categoria != null}" th:text="${i.categoria}">—</div>
+                </td>
+                <td th:text="${#numbers.formatDecimal(i.valor, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+                <td class="text-end">
+                  <form class="d-inline" method="post" th:action="@{'/financeiro/investimento/' + ${i.id} + '/excluir'}"
+                        onsubmit="return confirm('Excluir este registro?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(investimentos)}">
+                <td colspan="7" class="text-white-50">Nenhum investimento extra cadastrado.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card p-3">
+          <div class="fw-semibold">Custos mensais cadastrados</div>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm align-middle table-solid">
+              <thead>
+              <tr>
+                <th>Compet.</th>
+                <th>Rec.</th>
+                <th>Meses</th>
+                <th>Descrição</th>
+                <th>Valor / mês</th>
+                <th class="text-end">Ações</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="c : ${custosMensais}">
+                <td th:text="${c.competencia != null ? c.competencia : '—'}">—</td>
+                <td th:text="${c.recorrente != null and c.recorrente ? 'Sim' : 'Não'}">—</td>
+                <td th:text="${c.mesesRecorrencia != null ? c.mesesRecorrencia : '—'}">—</td>
+                <td th:text="${c.descricao}">—</td>
+                <td th:text="${#numbers.formatDecimal(c.valorMensal, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+                <td class="text-end">
+                  <form class="d-inline" method="post" th:action="@{'/financeiro/custo-mensal/' + ${c.id} + '/excluir'}"
+                        onsubmit="return confirm('Excluir este custo?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(custosMensais)}">
+                <td colspan="6" class="text-white-50">Nenhum custo mensal cadastrado.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Contratos no período</div>
+        <div class="text-white-50 small" th:text="'Total: ' + ${#lists.size(contratos)}">0</div>
+      </div>
+      <div class="text-white-50 small mt-2">
+        Custos de manutenção (período):
+        <span class="text-white" th:text="${#numbers.formatDecimal(custosManutencao, 1, 'COMMA', 2, 'POINT')}">0,00</span>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle table-solid table-sticky-actions">
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Início</th>
+            <th>Fim</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="c : ${contratos}" style="cursor:pointer"
+              th:onclick="'window.location.href=\'' + @{/contratos/contrato/{id}(id=${c.id})} + '\''">
+            <td th:text="${c.id}">1</td>
+            <td th:text="${c.cliente != null ? c.cliente.nomeRazaoSocial : '—'}">Cliente</td>
+            <td th:text="${c.dataInicio}">2026-01-01</td>
+            <td th:text="${c.dataFim}">2026-01-02</td>
+            <td th:text="${#numbers.formatDecimal(c.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+            <td><span class="badge text-bg-secondary" th:text="${c.statusPagamento}">A_RECEBER</span></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-outline-light btn-sm" th:href="@{'/locacao/' + ${c.id}}" onclick="event.stopPropagation()">
+                <i class="bi bi-pencil-square me-1"></i>Editar
+              </a>
+              <a class="btn btn-outline-light btn-sm" th:href="@{'/locacao/' + ${c.id} + '/pdf'}" target="_blank" onclick="event.stopPropagation()">
+                <i class="bi bi-filetype-pdf me-1"></i>PDF
+              </a>
+              <form class="d-inline" method="post" th:action="@{'/financeiro/contrato/' + ${c.id} + '/excluir'}"
+                    onsubmit="event.stopPropagation(); return confirm('Excluir este contrato permanentemente? Os equipamentos serão liberados.');">
+                <button type="submit" class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation()">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(contratos)}">
+            <td colspan="7" class="text-white-50 text-center py-4">Nenhum contrato com início neste período (e filtro de status, se houver).</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Orçamentos no período</div>
+        <div class="text-white-50 small" th:text="'Total: ' + ${#lists.size(orcamentos)}">0</div>
+      </div>
+      <div class="text-white-50 small mt-2">
+        Mesmo critério de contratos: <span class="text-white">data de início</span> entre início e fim do filtro acima.
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle table-solid table-sticky-actions">
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Início</th>
+            <th>Fim</th>
+            <th>Cobrança</th>
+            <th>Valor</th>
+            <th class="text-end">Ações</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="o : ${orcamentos}" style="cursor:pointer"
+              th:onclick="'window.location.href=\'' + @{/orcamento/{id}(id=${o.id})} + '\''">
+            <td th:text="${o.id}">1</td>
+            <td th:text="${o.cliente != null ? o.cliente.nomeRazaoSocial : '—'}">Cliente</td>
+            <td th:text="${o.dataInicio}">2026-01-01</td>
+            <td th:text="${o.dataFim}">2026-01-02</td>
+            <td th:text="${o.periodoLocacao != null ? o.periodoLocacao : '—'}">DIARIA</td>
+            <td th:text="${#numbers.formatDecimal(o.valorTotal, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-outline-light btn-sm" th:href="@{'/orcamento/' + ${o.id}}" onclick="event.stopPropagation()">
+                <i class="bi bi-pencil-square me-1"></i>Editar
+              </a>
+              <a class="btn btn-outline-light btn-sm" th:href="@{'/orcamento/' + ${o.id} + '/pdf'}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+                <i class="bi bi-filetype-pdf me-1"></i>PDF
+              </a>
+              <form class="d-inline" method="post" th:action="@{'/financeiro/orcamento/' + ${o.id} + '/excluir'}"
+                    onsubmit="event.stopPropagation(); return confirm('Excluir este orçamento permanentemente?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation()">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(orcamentos)}">
+            <td colspan="7" class="text-white-50 text-center py-4">Nenhum orçamento com início neste período.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        function bindToggle(chkId, wrapId) {
+          var chk = document.getElementById(chkId);
+          var wrap = document.getElementById(wrapId);
+          if (!chk || !wrap) return;
+          function sync() {
+            wrap.style.display = chk.checked ? 'block' : 'none';
+          }
+          chk.addEventListener('change', sync);
+          sync();
+        }
+        bindToggle('chkRecInv', 'wrapMesesInv');
+        bindToggle('chkRecCusto', 'wrapMesesCusto');
+      })();
+    </script>
+  </body>
+</html>
